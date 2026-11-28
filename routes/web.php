@@ -6,7 +6,7 @@ use App\Http\Controllers\AdminEmailDeliveryController;
 use App\Http\Controllers\AdminHomepageImageController;
 use App\Http\Controllers\AdminVendorController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\AdminSecurityController;
+use App\Http\Controllers\AdminEmailChallengeController;
 use App\Http\Controllers\AdminPasswordConfirmationController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\PasswordRecoveryController;
@@ -140,11 +140,9 @@ Route::get('/api/search/suggestions', [SearchController::class, 'suggestions'])-
  * Protected management suite for orders, inventory statuses, and metrics.
  * ========================================================================= */
 Route::middleware(['auth', 'auth.session'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/security/setup', [AdminSecurityController::class, 'setup'])->name('security.setup');
-    Route::post('/security/setup', [AdminSecurityController::class, 'confirmSetup'])->middleware('throttle:5,1')->name('security.setup.confirm');
-    Route::get('/security/recovery-codes', [AdminSecurityController::class, 'recoveryCodes'])->name('security.recovery-codes');
-    Route::get('/security/challenge', [AdminSecurityController::class, 'challenge'])->name('security.challenge');
-    Route::post('/security/challenge', [AdminSecurityController::class, 'verifyChallenge'])->middleware('throttle:10,5')->name('security.challenge.verify');
+    Route::get('/security/email-challenge', [AdminEmailChallengeController::class, 'show'])->name('security.email-challenge');
+    Route::post('/security/email-challenge', [AdminEmailChallengeController::class, 'verify'])->middleware('throttle:10,5')->name('security.email-challenge.verify');
+    Route::post('/security/email-challenge/resend', [AdminEmailChallengeController::class, 'resend'])->middleware('throttle:5,10')->name('security.email-challenge.resend');
     Route::get('/security/confirm-password', [AdminPasswordConfirmationController::class, 'show'])->name('security.confirm-password');
     Route::post('/security/confirm-password', [AdminPasswordConfirmationController::class, 'confirm'])->middleware('throttle:10,5')->name('security.confirm-password.submit');
 });

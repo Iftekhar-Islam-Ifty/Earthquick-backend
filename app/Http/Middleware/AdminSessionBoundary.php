@@ -83,6 +83,8 @@ class AdminSessionBoundary
             'admin.mfa_verified',
             'admin.password_confirmed_at',
             'admin.recovery_codes',
+            'admin.email_code_hash',
+            'admin.email_code_expires_at',
         ]);
         $request->session()->invalidate();
         $request->session()->regenerateToken();

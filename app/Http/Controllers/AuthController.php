@@ -93,12 +93,13 @@ class AuthController extends Controller
                 Auth::logout();
                 Auth::login($admin, false);
                 $request->session()->regenerate();
-                // Never carry MFA proof from an earlier admin session into a
-                // fresh password login, even when the browser cookie survives.
+                // A new password login must not inherit an unfinished email code.
                 $request->session()->forget([
                     'admin.mfa_verified',
                     'admin.password_confirmed_at',
                     'admin.recovery_codes',
+                    'admin.email_code_hash',
+                    'admin.email_code_expires_at',
                 ]);
                 $request->session()->put([
                     'admin.authenticated_at' => time(),
@@ -109,10 +110,10 @@ class AuthController extends Controller
                 if (! $admin->hasVerifiedEmail()) {
                     return redirect()->route('verification.notice');
                 }
-                if (! $admin->admin_totp_confirmed_at) {
-                    return redirect()->route('admin.security.setup');
+                if (! $admin->admin_email_challenge_completed_at) {
+                    return redirect()->route('admin.security.email-challenge');
                 }
-                return redirect()->route('admin.security.challenge');
+                return redirect()->route('admin.dashboard');
             }
 
             $customer = Auth::user();

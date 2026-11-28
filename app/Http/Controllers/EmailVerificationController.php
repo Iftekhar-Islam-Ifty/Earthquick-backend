@@ -13,7 +13,7 @@ class EmailVerificationController extends Controller
     public function notice(): View|RedirectResponse
     {
         if (request()->user()->hasVerifiedEmail()) {
-            return redirect()->route('account.dashboard');
+            return redirect()->route(request()->user()->is_admin ? 'admin.dashboard' : 'account.dashboard');
         }
         return view('auth.verify-email');
     }
@@ -29,7 +29,7 @@ class EmailVerificationController extends Controller
         }
 
         return $request->user()->is_admin
-            ? redirect()->route('admin.security.setup')->with('success', 'Email verified. Set up admin two-step verification to continue.')
+            ? redirect()->route('admin.security.email-challenge')->with('success', 'Email verified. Enter the one-time admin access code to continue.')
             : redirect()->route('account.dashboard')->with('success', 'Email address verified successfully.');
     }
 

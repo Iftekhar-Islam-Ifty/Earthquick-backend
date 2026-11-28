@@ -39,12 +39,8 @@ class AdminMiddleware
             return redirect()->route('verification.notice');
         }
 
-        if (! Auth::user()->admin_totp_confirmed_at) {
-            return redirect()->route('admin.security.setup');
-        }
-
-        if ($request->session()->get('admin.mfa_verified') !== true) {
-            return redirect()->route('admin.security.challenge');
+        if (! Auth::user()->admin_email_challenge_completed_at) {
+            return redirect()->route('admin.security.email-challenge');
         }
 
         return $next($request);

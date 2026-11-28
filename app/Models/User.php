@@ -61,6 +61,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'admin_totp_secret' => 'encrypted',
             'admin_recovery_codes' => 'encrypted:array',
             'admin_totp_confirmed_at' => 'datetime',
+            'admin_email_challenge_completed_at' => 'datetime',
         ];
     }
 
