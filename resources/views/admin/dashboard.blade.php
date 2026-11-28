@@ -1,11 +1,22 @@
 @extends('admin.layout')
 
 @section('title', 'Executive Dashboard & Analytics — Rthquick Admin')
-@section('page_title', 'Executive Store Dashboard')
+@section('page_title', 'Dashboard')
 
 @section('content')
 
   <style>
+    .eq-dashboard-header,
+    .eq-dashboard-actions,
+    .eq-dashboard-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .eq-dashboard-header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 1rem; }
+    .eq-dashboard-actions { flex-wrap: wrap; }
+    .eq-dashboard-filter { gap: 0.4rem; }
     .eq-dashboard-grid {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
@@ -52,85 +63,110 @@
     }
 
     @media (max-width: 768px) {
-      .eq-dashboard-grid {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        grid-template-areas:
-          "revenue revenue"
-          "export category"
-          "top-creations top-creations" !important;
-        gap: 0.65rem !important;
-        margin-bottom: 0.85rem !important;
-      }
+      .eq-dashboard-header { align-items: stretch; gap: .85rem; }
+      .eq-dashboard-header > div:first-child { width: 100%; }
+      .eq-dashboard-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+      .eq-dashboard-filter { grid-column: 1 / -1; width: 100%; }
+      .eq-dashboard-filter select { flex: 1; min-width: 0; max-width: none !important; }
+      .eq-dashboard-actions > a { justify-content: center; text-align: center; min-width: 0; white-space: normal; }
 
-      .eq-grid-revenue {
-        grid-area: revenue !important;
+      .eq-admin-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .7rem !important;
+        margin-bottom: 1rem !important;
       }
-      .eq-grid-export {
-        grid-area: export !important;
-      }
-      .eq-grid-category {
-        grid-area: category !important;
-      }
-      .eq-grid-top-creations {
-        grid-area: top-creations !important;
-      }
-
-      .eq-grid-export, .eq-grid-category {
-        padding: 0.65rem 0.75rem !important;
-        display: flex !important;
-        flex-direction: column !important;
+      .eq-admin-metrics .eq-metric-box {
+        min-height: 100px;
+        padding: .8rem !important;
+        align-items: flex-start !important;
+        text-align: left !important;
         justify-content: space-between !important;
       }
-
-      .eq-grid-category .eq-chart-wrapper {
-        height: 125px !important;
-        max-height: 125px !important;
+      .eq-admin-metrics .eq-metric-box__title,
+      .eq-admin-metrics .eq-metric-box__value,
+      .eq-admin-metrics .eq-metric-box__sub {
+        width: auto !important;
+        max-width: 100%;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        text-align: left !important;
       }
+      .eq-admin-metrics .eq-metric-box__title { font-size: .68rem !important; line-height: 1.3 !important; }
+      .eq-admin-metrics .eq-metric-box__value { font-size: 1.2rem !important; overflow-wrap: anywhere; }
+      .eq-admin-metrics .eq-metric-box__sub { font-size: .68rem !important; line-height: 1.25 !important; }
 
-      .eq-grid-revenue .eq-chart-wrapper {
-        height: 180px !important;
-        max-height: 180px !important;
+      .eq-dashboard-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-areas:
+          "revenue"
+          "category"
+          "top-creations"
+          "export" !important;
+        gap: .8rem !important;
+        margin-bottom: 1rem !important;
       }
+      .eq-dashboard-grid > .eq-admin-card { padding: 1rem !important; }
+      .eq-grid-revenue .eq-chart-wrapper { height: 220px !important; max-height: 220px !important; }
+      .eq-grid-category .eq-chart-wrapper { height: 220px !important; max-height: 220px !important; }
+      .eq-export-pills { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
 
-      .eq-export-desc,
-      .eq-export-footer {
-        display: none !important;
+    @media (max-width: 768px) {
+      .eq-dashboard-header h2 { font-size: 1.2rem !important; }
+      .eq-dashboard-actions > a { font-size: .72rem !important; padding: .5rem !important; }
+      .eq-dashboard-actions > a svg { display: none; }
+      .eq-dashboard-table-wrap { overflow: visible !important; }
+      .eq-dashboard-table { display: block; width: 100%; min-width: 0 !important; }
+      .eq-dashboard-table thead { display: none; }
+      .eq-dashboard-table tbody { display: grid; gap: .65rem; }
+      .eq-dashboard-table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .55rem .75rem;
+        padding: .8rem;
+        border: 1px solid var(--eq-line);
+        border-radius: 8px;
+        background: var(--eq-white);
       }
-
-      .eq-export-btn-full {
-        padding: 0.4rem 0.5rem !important;
-        font-size: 0.76rem !important;
+      .eq-dashboard-table td {
+        display: block;
+        min-width: 0;
+        padding: 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
       }
-
-      .eq-export-pills {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 0.25rem !important;
+      .eq-dashboard-table td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: .18rem;
+        color: var(--eq-charcoal-soft);
+        font-size: .64rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
       }
-
-      .eq-export-pills a {
-        padding: 0.3rem 0.15rem !important;
-        font-size: 0.65rem !important;
-        letter-spacing: -0.02em !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-      }
+      .eq-dashboard-table td:first-child,
+      .eq-dashboard-table td:last-child { grid-column: 1 / -1; }
+      .eq-dashboard-table td[colspan] { grid-column: 1 / -1; }
+      .eq-dashboard-table td:last-child .eq-admin-btn { display: inline-flex; }
     }
   </style>
 
   <!-- Page Header & Global Quick Actions -->
-  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.6rem; min-width: 0;">
+  <div class="eq-dashboard-header">
     <div>
       <h2 style="font-family: var(--font-display); font-size: 1.25rem; color: var(--eq-navy); margin-bottom: 0.1rem; line-height: 1.2;">
-        Executive Performance &amp; Analytics
+        Store performance
       </h2>
       <p style="font-size: 0.76rem; color: var(--eq-charcoal-soft); margin: 0;">
         {{ $selectedStore ? $selectedStore->name . ' performance' : 'All stores combined' }} · Product sales exclude cancelled orders, delivery and order-level discounts.
       </p>
     </div>
-    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-      <form method="get" action="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;">
+    <div class="eq-dashboard-actions">
+      <form class="eq-dashboard-filter" method="get" action="{{ route('admin.dashboard') }}">
         <label for="dashboard-store" style="font-size:.78rem;font-weight:600;">Store</label>
         <select id="dashboard-store" name="store" style="max-width:220px;padding:.42rem .55rem;border:1px solid var(--eq-line);border-radius:6px;background:#fff;color:var(--eq-navy);font:inherit;font-size:.8rem;">
           <option value="">All stores</option>
@@ -239,7 +275,7 @@
       <div class="eq-admin-card__header" style="margin-bottom: 0.65rem; padding-bottom: 0.45rem;">
         <div>
           <h3 class="eq-admin-card__title" style="font-size: 0.98rem;">
-            Sales Revenue &amp; Order Volume Trend
+            Product Sales &amp; Order Trend
           </h3>
           <span style="font-size: 0.74rem; color: var(--eq-charcoal-soft);">
             Daily trajectory over past 14 days
@@ -248,7 +284,7 @@
         <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.72rem;">
           <span style="display: inline-flex; align-items: center; gap: 0.3rem;">
             <span style="width: 9px; height: 9px; background: var(--eq-gold); border-radius: 2px;"></span>
-            Revenue (৳)
+            Product sales (৳)
           </span>
           <span style="display: inline-flex; align-items: center; gap: 0.3rem;">
             <span style="width: 9px; height: 9px; background: var(--eq-navy); border-radius: 2px;"></span>
@@ -291,8 +327,8 @@
         </div>
       </div>
 
-      <div class="eq-admin-table-wrap" style="width: 100%; min-width: 0; overflow-x: auto;">
-        <table class="eq-admin-table" style="font-size: 0.82rem; min-width: 340px;">
+      <div class="eq-admin-table-wrap eq-dashboard-table-wrap" style="width: 100%; min-width: 0; overflow-x: auto;">
+        <table class="eq-admin-table eq-dashboard-table" style="font-size: 0.82rem; min-width: 340px;">
           <thead>
             <tr>
               <th>Product</th>
@@ -304,7 +340,7 @@
           <tbody>
             @forelse($topProducts as $top)
               <tr>
-                <td>
+                <td data-label="Product">
                   <div style="display: flex; align-items: center; gap: 0.65rem;">
                     @if($top->product_image)
                       <img src="{{ asset($top->product_image) }}" alt="{{ $top->product_name }}" style="width: 32px; height: 42px; object-fit: cover; border-radius: 4px; border: 1px solid var(--eq-line); flex-shrink: 0;" />
@@ -320,13 +356,13 @@
                     </div>
                   </div>
                 </td>
-                <td style="color: var(--eq-charcoal-soft);">
+                <td data-label="Category" style="color: var(--eq-charcoal-soft);">
                   {{ $top->category_name ?? 'Uncategorized' }}
                 </td>
-                <td style="text-align: center; font-weight: 600;">
+                <td data-label="Sold" style="text-align: center; font-weight: 600;">
                   {{ $top->units_sold }}
                 </td>
-                <td style="text-align: right; font-weight: 600; color: var(--eq-gold-dark); white-space: nowrap;">
+                <td data-label="Revenue" style="text-align: right; font-weight: 600; color: var(--eq-gold-dark); white-space: nowrap;">
                   ৳{{ number_format($top->total_revenue) }}
                 </td>
               </tr>
@@ -398,8 +434,8 @@
       </a>
     </div>
 
-    <div class="eq-admin-table-wrap" style="width: 100%; min-width: 0; overflow-x: auto;">
-      <table class="eq-admin-table" style="min-width: 660px; font-size: 0.82rem;">
+    <div class="eq-admin-table-wrap eq-dashboard-table-wrap" style="width: 100%; min-width: 0; overflow-x: auto;">
+      <table class="eq-admin-table eq-dashboard-table" style="min-width: 660px; font-size: 0.82rem;">
         <thead>
           <tr>
             <th>Order #</th>
@@ -415,36 +451,36 @@
         <tbody>
           @forelse($recentOrders as $order)
             <tr>
-              <td>
+              <td data-label="Order">
                 <a href="{{ route('admin.orders.show', $order->id) }}" style="font-weight: 600; color: var(--eq-navy); text-decoration: none;">
                   {{ $order->order_number }}
                 </a>
               </td>
-              <td>
+              <td data-label="Customer">
                 <div style="font-weight: 500;">{{ $order->customer_name }}</div>
                 <div style="font-size: 0.74rem; color: var(--eq-charcoal-soft);">{{ $order->customer_phone }}</div>
               </td>
-              <td>
+              <td data-label="Location">
                 <div>{{ $order->district }}</div>
                 <div style="font-size: 0.72rem; color: var(--eq-charcoal-soft);">{{ $order->area }}</div>
               </td>
-              <td style="font-weight: 600; color: var(--eq-gold-dark); white-space: nowrap;">
+              <td data-label="{{ $selectedStore ? 'Store item sales' : 'Order total' }}" style="font-weight: 600; color: var(--eq-gold-dark); white-space: nowrap;">
                 ৳{{ number_format($selectedStore ? $order->items->sum('total_price') : $order->total) }}
               </td>
-              <td>
+              <td data-label="Payment">
                 <span style="font-size: 0.74rem; text-transform: uppercase; background: var(--eq-cream); padding: 0.15rem 0.45rem; border-radius: 4px;">
                   {{ $order->payment_method ?? 'COD' }}
                 </span>
               </td>
-              <td>
+              <td data-label="Status">
                 <span class="eq-status-badge eq-status-badge--{{ $order->status }}">
                   {{ str_replace('_', ' ', $order->status) }}
                 </span>
               </td>
-              <td style="font-size: 0.78rem; color: var(--eq-charcoal-soft); white-space: nowrap;">
+              <td data-label="Placed" style="font-size: 0.78rem; color: var(--eq-charcoal-soft); white-space: nowrap;">
                 {{ $order->created_at->format('d M Y, h:i A') }}
               </td>
-              <td style="text-align: right;">
+              <td data-label="Details" style="text-align: right;">
                 <a href="{{ route('admin.orders.show', $order->id) }}" class="eq-admin-btn eq-admin-btn--outline" style="padding: 0.25rem 0.55rem; font-size: 0.76rem;">
                   Inspect &rarr;
                 </a>
