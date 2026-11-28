@@ -35,39 +35,47 @@ class AdminController extends Controller
      * ========================================================================= */
 
     /**
-     * Display executive dashboard overview with KPIs and recent order stream.
-     * Display executive dashboard overview with KPIs, trendlines, category distributions,
-     * best-selling creations, and recent order stream.
+     * Display marketplace or store-scoped KPIs, trends, category sales,
+     * top products, and recent orders.
      */
-    public function dashboard(): View
+    public function dashboard(Request $request): View
     {
-        // Calculate core performance indicators
-        // 1. Core Performance Indicators (KPIs)
-        $todayOrders = Order::whereDate('created_at', today())->count();
-        $todayRevenue = (float) Order::whereDate('created_at', today())
-            ->where('status', '!=', 'cancelled')
-            ->sum('total');
+        $stores = Vendor::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'slug']);
+        $storeSlug = $request->query('store');
+        $selectedStore = $storeSlug ? $stores->firstWhere('slug', $storeSlug) : null;
+        abort_if($storeSlug && ! $selectedStore, 404);
+        $storeId = $selectedStore?->id;
 
-        $monthOrders = Order::whereMonth('created_at', now()->month)
+        // Count mixed-store orders once for each selected store, but use only
+        // that store's item snapshots when measuring its product sales.
+        $orders = fn () => Order::query()->when($storeId, fn ($query) =>
+            $query->whereHas('items', fn ($items) => $items->where('vendor_id', $storeId)));
+        $sales = fn () => DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->whereNull('orders.deleted_at')
+            ->where('orders.status', '!=', 'cancelled')
+            ->when($storeId, fn ($query) => $query->where('order_items.vendor_id', $storeId));
+
+        $todayOrders = $orders()->whereDate('created_at', today())->count();
+        $todayRevenue = (float) $sales()->whereDate('orders.created_at', today())->sum('order_items.total_price');
+
+        $monthOrders = $orders()->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->count();
-        $monthRevenue = (float) Order::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->where('status', '!=', 'cancelled')
-            ->sum('total');
+        $monthRevenue = (float) $sales()->whereMonth('orders.created_at', now()->month)
+            ->whereYear('orders.created_at', now()->year)->sum('order_items.total_price');
 
-        $totalOrders = Order::count();
-        $totalRevenue = (float) Order::where('status', '!=', 'cancelled')->sum('total');
-        $nonCancelledOrders = Order::where('status', '!=', 'cancelled')->count();
+        $totalOrders = $orders()->count();
+        $totalRevenue = (float) $sales()->sum('order_items.total_price');
+        $nonCancelledOrders = $orders()->where('status', '!=', 'cancelled')->count();
         $averageOrderValue = $nonCancelledOrders > 0 ? round($totalRevenue / $nonCancelledOrders, 2) : 0;
 
-        $pendingOrdersCount = Order::where('status', 'pending')->count();
-        $totalProducts = Product::count();
-        $inStockProducts = Product::where('in_stock', true)->count();
-        $brightStore = Vendor::where('slug', 'bright')->first();
+        $pendingOrdersCount = $orders()->where('status', 'pending')->count();
+        $totalProducts = Product::query()->when($storeId, fn ($query) => $query->where('vendor_id', $storeId))->count();
+        $inStockProducts = Product::query()->when($storeId, fn ($query) => $query->where('vendor_id', $storeId))
+            ->where('in_stock', true)->count();
 
-        // Retrieve latest 10 customer transactions
-        // 2. 14-Day Sales & Order Volume Trend Stream (for Area/Bar Chart)
+        // 14-day product sales and distinct order trend.
         $trendLabels = [];
         $trendRevenue = [];
         $trendOrders = [];
@@ -80,8 +88,12 @@ class AdminController extends Controller
         }
 
         $startDate = now()->subDays(13)->startOfDay();
-        $rawTrends = Order::where('created_at', '>=', $startDate)
-            ->selectRaw('DATE(created_at) as order_date, COUNT(*) as order_count, SUM(CASE WHEN status != "cancelled" THEN total ELSE 0 END) as daily_revenue')
+        $rawTrends = DB::table('orders')
+            ->leftJoin('order_items', 'orders.id', '=', 'order_items.order_id')
+            ->whereNull('orders.deleted_at')
+            ->where('orders.created_at', '>=', $startDate)
+            ->when($storeId, fn ($query) => $query->where('order_items.vendor_id', $storeId))
+            ->selectRaw('DATE(orders.created_at) as order_date, COUNT(DISTINCT orders.id) as order_count, SUM(CASE WHEN orders.status != "cancelled" THEN order_items.total_price ELSE 0 END) as daily_revenue')
             ->groupBy('order_date')
             ->get();
 
@@ -96,14 +108,16 @@ class AdminController extends Controller
         $chartRevenueJson = json_encode(array_values($trendRevenue));
         $chartOrdersJson = json_encode(array_values($trendOrders));
 
-        // 3. Category Sales Distribution (for Doughnut Chart)
+        // Category share follows the same order-item scope as product sales.
         $categorySalesRaw = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->join('products', 'order_items.product_id', '=', 'products.id')
-            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
+            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->whereNull('orders.deleted_at')
             ->where('orders.status', '!=', 'cancelled')
-            ->select('categories.name as category_name', DB::raw('SUM(order_items.total_price) as total_sales'))
-            ->groupBy('categories.id', 'categories.name')
+            ->when($storeId, fn ($query) => $query->where('order_items.vendor_id', $storeId))
+            ->selectRaw("COALESCE(categories.name, 'Uncategorized') as category_name, SUM(order_items.total_price) as total_sales")
+            ->groupByRaw("COALESCE(categories.name, 'Uncategorized')")
             ->orderByDesc('total_sales')
             ->get();
 
@@ -117,12 +131,14 @@ class AdminController extends Controller
         $categoryLabelsJson = json_encode($catLabels);
         $categoryDataJson = json_encode($catData);
 
-        // 4. Top 5 Best-Selling Creations
+        // Top five products for the selected scope.
         $topProducts = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->whereNull('orders.deleted_at')
             ->where('orders.status', '!=', 'cancelled')
+            ->when($storeId, fn ($query) => $query->where('order_items.vendor_id', $storeId))
             ->select(
                 'order_items.product_id',
                 'order_items.product_name',
@@ -143,8 +159,9 @@ class AdminController extends Controller
             ->take(5)
             ->get();
 
-        // 5. Retrieve latest 10 customer transactions
-        $recentOrders = Order::with('items')
+        // Keep the recent stream limited to orders that contain this store.
+        $recentOrders = $orders()->with(['items' => fn ($query) => $query->when($storeId,
+            fn ($items) => $items->where('vendor_id', $storeId))])
             ->whereNull('archived_at')
             ->latest()
             ->take(10)
@@ -161,7 +178,8 @@ class AdminController extends Controller
             'pendingOrdersCount',
             'totalProducts',
             'inStockProducts',
-            'brightStore',
+            'stores',
+            'selectedStore',
             'chartLabelsJson',
             'chartRevenueJson',
             'chartOrdersJson',

@@ -126,17 +126,27 @@
         Executive Performance &amp; Analytics
       </h2>
       <p style="font-size: 0.76rem; color: var(--eq-charcoal-soft); margin: 0;">
-        Live overview of commercial health, revenue trajectories, category metrics, and reports.
+        {{ $selectedStore ? $selectedStore->name . ' performance' : 'All stores combined' }} · Product sales exclude cancelled orders, delivery and order-level discounts.
       </p>
     </div>
     <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{{ route('admin.orders.export') }}" class="eq-admin-btn eq-admin-btn--outline" style="gap: 0.35rem; padding: 0.35rem 0.75rem; font-size: 0.78rem;" title="Download complete orders ledger as Excel CSV">
+      <form method="get" action="{{ route('admin.dashboard') }}" style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;">
+        <label for="dashboard-store" style="font-size:.78rem;font-weight:600;">Store</label>
+        <select id="dashboard-store" name="store" style="max-width:220px;padding:.42rem .55rem;border:1px solid var(--eq-line);border-radius:6px;background:#fff;color:var(--eq-navy);font:inherit;font-size:.8rem;">
+          <option value="">All stores</option>
+          @foreach($stores as $store)
+            <option value="{{ $store->slug }}" @selected($selectedStore?->id === $store->id)>{{ $store->name }}</option>
+          @endforeach
+        </select>
+        <button type="submit" class="eq-admin-btn eq-admin-btn--outline" style="padding:.4rem .6rem;font-size:.78rem;">View</button>
+      </form>
+      <a href="{{ route('admin.orders.export') }}" class="eq-admin-btn eq-admin-btn--outline" style="gap: 0.35rem; padding: 0.35rem 0.75rem; font-size: 0.78rem;" title="Download all-store orders ledger as Excel CSV">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        Export Orders (CSV)
+        Export All Orders (CSV)
       </a>
       <a href="{{ route('admin.orders') }}" class="eq-admin-btn eq-admin-btn--primary" style="gap: 0.35rem; padding: 0.35rem 0.8rem; font-size: 0.78rem;">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -168,10 +178,10 @@
       </span>
     </div>
 
-    <!-- Card 2: Net Sales Revenue -->
+    <!-- Card 2: Product sales from order-line snapshots -->
     <div class="eq-metric-box" style="border-top: 3px solid var(--eq-gold); min-width: 0;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.2rem; width: 100%;">
-        <span class="eq-metric-box__title">Net Sales Revenue</span>
+        <span class="eq-metric-box__title">Product Sales</span>
         <span class="eq-metric-badge" style="font-size: 0.66rem; font-weight: 600; background: #fef3c7; color: #92400e; padding: 0.08rem 0.4rem; border-radius: 999px;">
           Excl. Cancelled
         </span>
@@ -185,12 +195,12 @@
       </span>
     </div>
 
-    <!-- Card 3: Average Order Value (AOV) -->
+    <!-- Card 3: Average product sales per order -->
     <div class="eq-metric-box" style="border-top: 3px solid #166534; min-width: 0;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.2rem; width: 100%;">
-        <span class="eq-metric-box__title">Average Order Value</span>
+        <span class="eq-metric-box__title">Average Product Sales</span>
         <span class="eq-metric-badge" style="font-size: 0.66rem; font-weight: 600; background: #dcfce7; color: #166534; padding: 0.08rem 0.4rem; border-radius: 999px;">
-          AOV
+          Avg.
         </span>
       </div>
       <div class="eq-metric-box__value" style="color: #166534; font-size: 1.35rem;">
@@ -202,7 +212,7 @@
       </span>
     </div>
 
-    <!-- Card 4: Catalog & Atelier Stock -->
+    <!-- Card 4: Catalog and stock -->
     <div class="eq-metric-box" style="border-top: 3px solid var(--eq-charcoal); min-width: 0;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.2rem; width: 100%;">
         <span class="eq-metric-box__title">Catalog Portfolio</span>
@@ -219,22 +229,6 @@
       </span>
     </div>
 
-  </section>
-
-  <section class="eq-admin-card" style="margin:0 0 1.15rem;padding:1rem 1.15rem;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-      <div>
-        <h3 class="eq-admin-card__title" style="margin-bottom:.2rem;">Bright store controls</h3>
-        <p style="margin:0;color:var(--eq-charcoal-soft);font-size:.82rem;">Manage Bright's electrical catalog, store profile and homepage covers.</p>
-      </div>
-      <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
-        <a href="{{ route('admin.products', ['vendor' => 'bright']) }}" class="eq-admin-btn eq-admin-btn--outline" style="text-decoration:none;">Bright products</a>
-        @if($brightStore)
-          <a href="{{ route('admin.vendors.edit', $brightStore->id) }}" class="eq-admin-btn eq-admin-btn--outline" style="text-decoration:none;">Store profile</a>
-        @endif
-        <a href="{{ route('admin.homepage-images.index', ['store' => 'bright']) }}" class="eq-admin-btn eq-admin-btn--primary" style="text-decoration:none;">Homepage images</a>
-      </div>
-    </div>
   </section>
 
   <!-- Interactive Infographic Charts & Secondary Insights Grid -->
@@ -284,15 +278,15 @@
       </div>
     </section>
 
-    <!-- Area 3: Top 5 Best-Selling Creations -->
+    <!-- Area 3: Top 5 best-selling products -->
     <section class="eq-admin-card eq-grid-top-creations" style="margin-bottom: 0; min-width: 0; overflow: hidden; padding: 0.95rem 1.15rem;">
       <div class="eq-admin-card__header" style="margin-bottom: 0.65rem; padding-bottom: 0.45rem;">
         <div>
           <h3 class="eq-admin-card__title" style="font-size: 0.98rem;">
-            Top Performing Creations
+            Top Products
           </h3>
           <span style="font-size: 0.74rem; color: var(--eq-charcoal-soft);">
-            Ranked by units sold across orders
+            Ranked by units sold {{ $selectedStore ? 'for ' . $selectedStore->name : 'across stores' }}
           </span>
         </div>
       </div>
@@ -301,7 +295,7 @@
         <table class="eq-admin-table" style="font-size: 0.82rem; min-width: 340px;">
           <thead>
             <tr>
-              <th>Piece</th>
+              <th>Product</th>
               <th>Category</th>
               <th style="text-align: center;">Sold</th>
               <th style="text-align: right;">Revenue</th>
@@ -327,7 +321,7 @@
                   </div>
                 </td>
                 <td style="color: var(--eq-charcoal-soft);">
-                  {{ $top->category_name ?? 'Studio Piece' }}
+                  {{ $top->category_name ?? 'Uncategorized' }}
                 </td>
                 <td style="text-align: center; font-weight: 600;">
                   {{ $top->units_sold }}
@@ -356,18 +350,18 @@
             Report &amp; Ledger Export
           </h3>
           <span style="font-size: 0.72rem; color: var(--eq-charcoal-soft);">
-            Excel downloads
+            All-store Excel downloads
           </span>
         </div>
       </div>
 
       <div style="font-size: 0.84rem; color: var(--eq-charcoal); line-height: 1.5; margin-bottom: 0.65rem;">
         <p class="eq-export-desc" style="margin-bottom: 0.55rem;">
-          Download a complete chronological transaction ledger formatted for Microsoft Excel with UTF-8 encoding.
+          Download the complete all-store transaction ledger formatted for Microsoft Excel with UTF-8 encoding.
         </p>
         <div style="display: flex; flex-direction: column; gap: 0.45rem; min-width: 0;">
           <a href="{{ route('admin.orders.export') }}" class="eq-admin-btn eq-admin-btn--primary eq-export-btn-full" style="justify-content: center; padding: 0.45rem 0.6rem; text-align: center; white-space: normal; line-height: 1.35; font-size: 0.8rem;">
-            &darr; Export Complete Orders Ledger
+            &darr; Export All Orders Ledger
           </a>
           <div class="eq-export-pills" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 0.4rem; margin-top: 0.15rem; min-width: 0;">
             <a href="{{ route('admin.orders.export', ['status' => 'pending']) }}" class="eq-admin-btn eq-admin-btn--outline" style="justify-content: center; font-size: 0.75rem; padding: 0.35rem; text-align: center;">
@@ -396,7 +390,7 @@
       <div>
         <h2 class="eq-admin-card__title" style="font-size: 0.98rem;">Recent Customer Orders (Latest 10)</h2>
         <span style="font-size: 0.74rem; color: var(--eq-charcoal-soft);">
-          Latest incoming transaction stream
+          {{ $selectedStore ? 'Orders containing ' . $selectedStore->name . ' products' : 'Latest incoming transaction stream' }}
         </span>
       </div>
       <a href="{{ route('admin.orders') }}" class="eq-admin-btn eq-admin-btn--outline" style="font-size: 0.76rem; padding: 0.3rem 0.65rem;">
@@ -411,7 +405,7 @@
             <th>Order #</th>
             <th>Customer</th>
             <th>Location</th>
-            <th>Total Amount</th>
+            <th>{{ $selectedStore ? 'Store Item Sales' : 'Order Total' }}</th>
             <th>Payment</th>
             <th>Lifecycle Status</th>
             <th>Date Placed</th>
@@ -435,7 +429,7 @@
                 <div style="font-size: 0.72rem; color: var(--eq-charcoal-soft);">{{ $order->area }}</div>
               </td>
               <td style="font-weight: 600; color: var(--eq-gold-dark); white-space: nowrap;">
-                ৳{{ number_format($order->total) }}
+                ৳{{ number_format($selectedStore ? $order->items->sum('total_price') : $order->total) }}
               </td>
               <td>
                 <span style="font-size: 0.74rem; text-transform: uppercase; background: var(--eq-cream); padding: 0.15rem 0.45rem; border-radius: 4px;">
