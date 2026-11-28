@@ -74,7 +74,7 @@ class AdminSecurityController extends Controller
         if (! $user->admin_totp_confirmed_at) {
             return redirect()->route('admin.security.setup');
         }
-        if ($request->session()->boolean('admin.mfa_verified')) {
+        if ($request->session()->get('admin.mfa_verified') === true) {
             return redirect()->route('admin.dashboard');
         }
 

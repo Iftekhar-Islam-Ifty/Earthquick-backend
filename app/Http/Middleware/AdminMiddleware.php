@@ -43,7 +43,7 @@ class AdminMiddleware
             return redirect()->route('admin.security.setup');
         }
 
-        if (! $request->session()->boolean('admin.mfa_verified')) {
+        if ($request->session()->get('admin.mfa_verified') !== true) {
             return redirect()->route('admin.security.challenge');
         }
 

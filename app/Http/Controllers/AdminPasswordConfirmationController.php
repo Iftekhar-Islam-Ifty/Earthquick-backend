@@ -12,13 +12,13 @@ class AdminPasswordConfirmationController extends Controller
 {
     public function show(Request $request): View
     {
-        abort_unless($request->user()?->is_admin && $request->session()->boolean('admin.mfa_verified'), 403);
+        abort_unless($request->user()?->is_admin && $request->session()->get('admin.mfa_verified') === true, 403);
         return view('auth.admin-confirm-password');
     }
 
     public function confirm(Request $request): RedirectResponse
     {
-        abort_unless($request->user()?->is_admin && $request->session()->boolean('admin.mfa_verified'), 403);
+        abort_unless($request->user()?->is_admin && $request->session()->get('admin.mfa_verified') === true, 403);
         $key = 'admin-password-confirm:'.$request->user()->id.'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['password' => 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.']);
