@@ -64,7 +64,12 @@ The original source checklist is
 ## Remaining
 
 - Receive Bright-verified catalog data, then enter it through the central admin.
-- Complete Phase 7 browser review when local browser access is available. This
+- Confirm whether the two live Nous Telos `Kotki Saree` listings (৳2,000 and
+  ৳8,500) are distinct products and replace the lower-priced listing's
+  placeholder description with seller-approved details. Observed 2026-11-29;
+  no live catalog data was altered.
+- Complete Phase 7's remaining variant-product, reduced-motion and checkout
+  browser review. Initial live desktop/tablet/mobile review is recorded there;
   Phase 8 preparation can proceed independently, but launch review remains open.
 
 Bright's verified product and warranty details are an external input; the

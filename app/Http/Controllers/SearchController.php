@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,10 +29,10 @@ class SearchController extends Controller
      */
     public function suggestions(Request $request): JsonResponse
     {
-        $query = trim($request->input('q', ''));
+        $query = $this->searchTerm($request);
 
-        // Return empty payload if search term is blank
-        if (mb_strlen($query) < 1) {
+        // Match the two-character UI threshold so short direct requests skip the catalog scan.
+        if (mb_strlen($query) < 2) {
             return response()->json([
                 'success' => true,
                 'query' => '',
@@ -43,20 +44,7 @@ class SearchController extends Controller
         // Query active inventory across product metadata and category associations
         $products = Product::publiclyAvailable()->with(['category', 'subcategory', 'vendor', 'brand'])
             ->where('in_stock', true)
-            ->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('fabric', 'like', "%{$query}%")
-                    ->orWhere('description', 'like', "%{$query}%")
-                    ->orWhere('short_desc', 'like', "%{$query}%")
-                    ->orWhere('sku', 'like', "%{$query}%")
-                    ->orWhere('specifications', 'like', "%{$query}%")
-                    ->orWhereHas('category', function ($cq) use ($query) {
-                        $cq->where('name', 'like', "%{$query}%");
-                    })
-                    ->orWhereHas('subcategory', function ($sq) use ($query) {
-                        $sq->where('name', 'like', "%{$query}%");
-                    });
-            })
+            ->where(fn (Builder $q) => $this->matchProducts($q, $query))
             ->take(6)
             ->get()
             ->map(function ($product) {
@@ -92,27 +80,14 @@ class SearchController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = trim($request->input('q', ''));
+        $query = $this->searchTerm($request);
         $sort = $request->input('sort', 'featured');
 
         $productsQuery = Product::publiclyAvailable()->with(['category', 'subcategory', 'vendor', 'brand']);
         $productsQuery->applyCatalogFilters($request->query());
 
         if (! empty($query)) {
-            $productsQuery->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('fabric', 'like', "%{$query}%")
-                    ->orWhere('description', 'like', "%{$query}%")
-                    ->orWhere('short_desc', 'like', "%{$query}%")
-                    ->orWhere('sku', 'like', "%{$query}%")
-                    ->orWhere('specifications', 'like', "%{$query}%")
-                    ->orWhereHas('category', function ($cq) use ($query) {
-                        $cq->where('name', 'like', "%{$query}%");
-                    })
-                    ->orWhereHas('subcategory', function ($sq) use ($query) {
-                        $sq->where('name', 'like', "%{$query}%");
-                    });
-            });
+            $productsQuery->where(fn (Builder $q) => $this->matchProducts($q, $query));
         }
 
         // Apply selected sorting strategy
@@ -140,5 +115,26 @@ class SearchController extends Controller
         $vendors = Vendor::where('is_active', true)->orderBy('name')->get();
 
         return view('search-results', compact('products', 'query', 'sort', 'categories', 'vendors'));
+    }
+
+    private function searchTerm(Request $request): string
+    {
+        $input = $request->input('q', '');
+
+        return is_string($input) ? mb_substr(trim($input), 0, 100) : '';
+    }
+
+    /** Keep live suggestions and the results page on the same search fields. */
+    private function matchProducts(Builder $query, string $term): void
+    {
+        $like = '%'.$term.'%';
+        $query->where('name', 'like', $like)
+            ->orWhere('fabric', 'like', $like)
+            ->orWhere('description', 'like', $like)
+            ->orWhere('short_desc', 'like', $like)
+            ->orWhere('sku', 'like', $like)
+            ->orWhere('specifications', 'like', $like)
+            ->orWhereHas('category', fn (Builder $category) => $category->where('name', 'like', $like))
+            ->orWhereHas('subcategory', fn (Builder $subcategory) => $subcategory->where('name', 'like', $like));
     }
 }

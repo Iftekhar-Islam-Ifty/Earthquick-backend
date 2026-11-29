@@ -38,6 +38,9 @@ class CheckoutController extends Controller
     public function index(): View
     {
         $cart = session()->get('cart', []);
+        if ($cart && ! session()->has('checkout_nonce')) {
+            session()->put('checkout_nonce', Str::random(32));
+        }
         $subtotal = 0;
         $count = 0;
 
@@ -105,6 +108,7 @@ class CheckoutController extends Controller
             'address' => 'required|string|max:1000',
             'order_notes' => 'nullable|string|max:1000',
             'payment_method' => 'nullable|string|in:cod,bkash',
+            'checkout_nonce' => 'nullable|string|size:32',
         ], [
             'customer_name.required' => 'Customer name is required.',
             'customer_phone.required' => 'Mobile phone number is required.',
@@ -132,6 +136,12 @@ class CheckoutController extends Controller
         }
 
         $paymentMethod = $request->input('payment_method', 'cod');
+        $submittedNonce = $request->input('checkout_nonce');
+        if ($submittedNonce !== null && ! hash_equals((string) session('checkout_nonce', ''), $submittedNonce)) {
+            throw ValidationException::withMessages([
+                'checkout' => 'Your checkout session has changed. Please reload checkout and try again.',
+            ]);
+        }
 
         // A bKash selection must never create an order or reserve stock until
         // the gateway initiation and verified callback flow is implemented.
@@ -143,7 +153,7 @@ class CheckoutController extends Controller
 
         // The order number doubles as a persisted idempotency key. Identical
         // submissions from this session produce the same value until placement.
-        $orderNumber = $this->checkoutOrderNumber($cart, $requestFingerprint);
+        $orderNumber = $this->checkoutOrderNumber($cart, $requestFingerprint, $submittedNonce);
         if ($existingOrder = $this->matchingCompletedOrder($orderNumber, $request)) {
             $this->rememberCompletedCheckout($existingOrder, $requestFingerprint);
 
@@ -253,7 +263,8 @@ class CheckoutController extends Controller
 
                 if (session()->has('coupon')) {
                     $sessionCoupon = session('coupon');
-                    $coupon = Coupon::find($sessionCoupon['id'] ?? null);
+                    // Serialize redemption-limit checks for concurrent checkouts.
+                    $coupon = Coupon::query()->lockForUpdate()->find($sessionCoupon['id'] ?? null);
                     if ($coupon && $coupon->isValid($subtotal)['valid']) {
                         $discountAmount = $coupon->calculateDiscount($subtotal);
                         $couponCode = $coupon->code;
@@ -350,11 +361,12 @@ class CheckoutController extends Controller
     }
 
     /** Identical session/cart/form submissions use the existing unique order number constraint. */
-    private function checkoutOrderNumber(array $cart, string $requestFingerprint): string
+    private function checkoutOrderNumber(array $cart, string $requestFingerprint, ?string $submittedNonce): string
     {
         $payload = implode('|', [
-            session()->getId(),
-            session('checkout_nonce', 'initial'),
+            // The form nonce survives session-ID rotation on a repeated POST.
+            // Legacy clients without the hidden field keep the old session-bound key.
+            $submittedNonce ?? session()->getId().'|'.session('checkout_nonce', 'initial'),
             hash('sha256', serialize($cart)),
             $requestFingerprint,
         ]);

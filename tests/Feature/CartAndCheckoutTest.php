@@ -379,7 +379,10 @@ class CartAndCheckoutTest extends TestCase
         ];
         $initialOrderCount = Order::count();
         $this->withSession(['cart' => $cart, 'coupon' => ['id' => $coupon->id]])
-            ->post('/checkout/order', $checkoutData)
+            ->get('/checkout')->assertOk();
+        $checkoutNonce = session('checkout_nonce');
+        $checkoutData['checkout_nonce'] = $checkoutNonce;
+        $this->post('/checkout/order', $checkoutData)
             ->assertRedirectContains('/checkout/success/EQ-');
         $firstOrder = Order::where('customer_phone', '01719998874')->latest()->firstOrFail();
 
@@ -388,7 +391,7 @@ class CartAndCheckoutTest extends TestCase
             ->assertRedirect(route('checkout.success', $firstOrder->order_number));
 
         // Retry using a stale session snapshot from before the first response.
-        $this->withSession(['cart' => $cart, 'checkout_nonce' => 'initial'])
+        $this->withSession(['cart' => $cart, 'checkout_nonce' => $checkoutNonce])
             ->post('/checkout/order', $checkoutData)
             ->assertRedirect(route('checkout.success', $firstOrder->order_number));
 
@@ -415,16 +418,80 @@ class CartAndCheckoutTest extends TestCase
             'payment_method' => 'cod',
         ];
 
-        $this->withSession(['cart' => $cart])->post('/checkout/order', $checkoutData)
+        $this->withSession(['cart' => $cart])->get('/checkout')->assertOk();
+        $checkoutData['checkout_nonce'] = session('checkout_nonce');
+        $this->post('/checkout/order', $checkoutData)
             ->assertRedirectContains('/checkout/success/EQ-');
         $firstNumber = Order::where('customer_phone', '01719998875')->latest()->firstOrFail()->order_number;
-        $this->withSession(['cart' => $cart])->post('/checkout/order', $checkoutData)
+        $this->withSession(['cart' => $cart])->get('/checkout')->assertOk();
+        $checkoutData['checkout_nonce'] = session('checkout_nonce');
+        $this->post('/checkout/order', $checkoutData)
             ->assertRedirectContains('/checkout/success/EQ-');
-        $secondNumber = Order::where('customer_phone', '01719998875')->latest()->firstOrFail()->order_number;
+        $secondNumber = Order::where('customer_phone', '01719998875')->orderByDesc('id')->firstOrFail()->order_number;
 
         $this->assertNotSame($firstNumber, $secondNumber);
         $this->assertSame(2, Order::where('customer_phone', '01719998875')->count());
         $this->assertSame(3, $product->fresh()->stock_quantity);
+    }
+
+    public function test_checkout_rechecks_coupon_usage_limit_before_placing_the_order(): void
+    {
+        $product = Product::publiclyAvailable()->whereDoesntHave('variants')->firstOrFail();
+        $product->update(['stock_quantity' => 5, 'in_stock' => true]);
+        $coupon = Coupon::create([
+            'code' => 'LIMIT'.strtoupper(substr(bin2hex(random_bytes(4)), 0, 8)),
+            'type' => 'fixed', 'value' => 100, 'usage_limit' => 1, 'is_active' => true,
+        ]);
+        $cart = [$product->id.'_standard' => [
+            'product_id' => $product->id, 'size' => 'Standard',
+            'quantity' => 1, 'price' => (float) $product->price,
+        ]];
+        $data = [
+            'customer_name' => 'Coupon Limit Customer',
+            'customer_phone' => '01719998877',
+            'delivery_zone' => 'inside_ctg',
+            'district' => 'Chattogram',
+            'area' => 'GEC',
+            'address' => 'Coupon limit test address',
+            'payment_method' => 'cod',
+        ];
+
+        $this->withSession(['cart' => $cart, 'coupon' => ['id' => $coupon->id]])
+            ->post('/checkout/order', $data)->assertRedirectContains('/checkout/success/EQ-');
+        $this->assertSame(1, $coupon->fresh()->used_count);
+
+        $this->withSession(['cart' => $cart, 'coupon' => ['id' => $coupon->id]])
+            ->post('/checkout/order', array_replace($data, ['customer_phone' => '01719998878']))
+            ->assertRedirectContains('/checkout/success/EQ-');
+        $secondOrder = Order::where('customer_phone', '01719998878')->firstOrFail();
+        $this->assertNull($secondOrder->coupon_id);
+        $this->assertEquals(0, $secondOrder->discount_amount);
+        $this->assertSame(1, $coupon->fresh()->used_count);
+    }
+
+    public function test_checkout_rejects_a_form_nonce_from_another_session(): void
+    {
+        $product = Product::publiclyAvailable()->whereDoesntHave('variants')->firstOrFail();
+        $stock = $product->stock_quantity;
+        $cart = [$product->id.'_standard' => [
+            'product_id' => $product->id, 'size' => 'Standard',
+            'quantity' => 1, 'price' => (float) $product->price,
+        ]];
+
+        $this->withSession(['cart' => $cart])->get('/checkout')->assertOk();
+        $this->post('/checkout/order', [
+            'customer_name' => 'Nonce Customer',
+            'customer_phone' => '01719998876',
+            'delivery_zone' => 'inside_ctg',
+            'district' => 'Chattogram',
+            'area' => 'GEC',
+            'address' => 'Nonce test address',
+            'payment_method' => 'cod',
+            'checkout_nonce' => str_repeat('x', 32),
+        ])->assertSessionHasErrors('checkout');
+
+        $this->assertDatabaseMissing('orders', ['customer_phone' => '01719998876']);
+        $this->assertSame($stock, $product->fresh()->stock_quantity);
     }
 
     /**

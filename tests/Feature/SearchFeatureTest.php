@@ -12,6 +12,20 @@ class SearchFeatureTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_array_search_term_does_not_crash_public_search_routes(): void
+    {
+        $this->get('/search?q%5B%5D=invalid')->assertOk();
+        $this->getJson('/api/search/suggestions?q%5B%5D=invalid')
+            ->assertOk()->assertJsonPath('suggestions', []);
+    }
+
+    public function test_single_character_live_search_skips_catalog_lookup(): void
+    {
+        $this->getJson('/api/search/suggestions?q=s')->assertOk()
+            ->assertJsonPath('suggestions', [])
+            ->assertJsonPath('count', 0);
+    }
+
     /**
      * Test live suggestions endpoint returns matching products as clean JSON.
      */

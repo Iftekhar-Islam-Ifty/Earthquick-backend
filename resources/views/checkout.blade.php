@@ -64,6 +64,7 @@
       <!-- LEFT COLUMN: CUSTOMER DETAILS, DELIVERY & PAYMENT -->
       <form class="eq-checkout-form" id="checkout-order-form" method="POST" action="{{ route('checkout.store') }}" novalidate>
         @csrf
+        <input type="hidden" name="checkout_nonce" value="{{ session('checkout_nonce') }}">
         
         <!-- CARD 1: CONTACT & CUSTOMER INFORMATION -->
         <div class="eq-checkout-card">
@@ -241,9 +242,11 @@
         <div class="eq-order-summary__items" id="checkout-items-list">
           @foreach($cart as $item)
             <div class="eq-summary-item">
-              <img class="eq-summary-item__img" src="{{ asset($item['image']) }}" alt="{{ $item['name'] }}" />
+              @if(!empty($item['image']))
+                <img class="eq-summary-item__img" src="{{ asset($item['image']) }}" alt="{{ $item['name'] ?? 'Product' }}" />
+              @endif
               <div class="eq-summary-item__details">
-                <div class="eq-summary-item__name">{{ $item['name'] }}</div>
+                <div class="eq-summary-item__name">{{ $item['name'] ?? 'Product' }}</div>
                 @if(!empty($item['brand_name']))<div class="eq-summary-item__meta">Brand: {{ $item['brand_name'] }}</div>@endif
                 @if(!empty($item['vendor_name']))<div class="eq-summary-item__meta">Sold by: {{ $item['vendor_name'] }}</div>@endif
                 @if(!empty($item['warranty_provider_name']))<div class="eq-summary-item__meta">Warranty provider: {{ $item['warranty_provider_name'] }}</div>@endif

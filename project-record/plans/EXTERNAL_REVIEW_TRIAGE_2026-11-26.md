@@ -19,8 +19,8 @@ defect. No live browser/cPanel revision was verified for this record.
 
 | Finding | Current evidence and status | Impact | Priority | Primary record |
 |---|---|---|---|---|
-| Checkout shares stock between legacy size-labelled cart lines | **Fixed locally; verification pending.** At triage, size-labelled cart lines validated separately against shared product stock. Checkout now locks and aggregates by product or variant stock pool, validates combined demand, and decrements each pool once. Cart add/update use the same pool accounting. | Oversell or wrong remaining stock | **Launch blocker until verified** | This plan, checkout correctness |
-| Repeat checkout POST | **Fixed locally; verification pending.** The order number is now a stable, server-derived key for the same session/cart/form submission. Its existing database unique constraint is reserved before stock and coupon changes; retries resolve to the first order. | Duplicate order and customer confusion | **Launch blocker until verified** | This plan, checkout correctness |
+| Checkout shares stock between legacy size-labelled cart lines | **Fixed; isolated regression checks passed 2026-11-29.** Checkout locks and aggregates by product or variant stock pool, validates combined demand, and decrements each pool once. Cart add/update use the same pool accounting. Production release proof remains open. | Oversell or wrong remaining stock | **Production gate pending** | This plan, checkout correctness |
+| Repeat checkout POST | **Fixed; isolated regression checks passed 2026-11-29.** A random checkout-form nonce now survives session-ID rotation; the order number remains uniquely reserved before stock and coupon changes. A fresh checkout form gets a new key. Production release proof remains open. | Duplicate order and customer confusion | **Production gate pending** | This plan, checkout correctness |
 | Escaped category separator | **Fixed locally and visually checked.** Product category labels render a bullet between escaped category names. | Visible markup text | **Before handover** | This plan, product polish |
 | Product details placeholder | **Confirmed template fallback.** `product.blade.php:276` renders it when description is absent. Whether launch listings actually lack descriptions requires data review. | Thin product information | **Client decision/data pending** | Phase 10 Phase 8 |
 | Two Kotki Saree listings at different prices | **Verification pending.** Current source does not establish live catalog equality or approved price. | Possible buyer confusion | **Client decision/data pending** | Phase 10 Phase 8 |
@@ -155,3 +155,31 @@ visual polish and architectural extraction; verification remains open.
   filter panel were checked in local Chrome. Tablet Shop toggle was checked at
   820px; Escape now hides the popup even while the toggle retains pointer
   hover. Full variant-product and reduced-motion browser checks remain open.
+
+## Phase audit follow-up — 2026-11-29
+
+- Live Chrome review followed both store homepages into their catalogs. Bright's
+  Switches filter retained its single matching item; Nous Telos's Women filter
+  exposed Saree, Three Piece and Two Piece below the parent row. The reviewed
+  390px and 820px views had no document-level horizontal overflow. Tablet Shop
+  opened by its button and Escape restored `aria-expanded=false` and hid the
+  panel. This is partial journey evidence, not a full release sign-off.
+- Nous Telos still displays two `Kotki Saree` listings at different prices,
+  and the lower-priced product has a placeholder description. Seller-approved
+  identity, price and description are required before changing either listing.
+  A wide empty area between stock status and size/purchase controls was
+  observed on the deployed tablet product view. The local product layout now
+  groups information and purchase controls in one right column on desktop and
+  tablet, while keeping the existing full-width purchase row on mobile.
+  Local Chrome inspection at 1280px, 820px and 390px found adjacent header/body
+  rows and no document horizontal overflow. Deployment review remains open.
+- The in-memory regression suite initially exposed a repeated-order case when
+  the session ID changed after the first checkout response. The checkout form
+  now carries a random nonce; the existing unique order number protects stock
+  and coupon changes against a stale form replay. A fresh checkout gets a new
+  nonce. The checkout summary also tolerates older cart lines missing a saved
+  image/name. Cart/checkout and variant tests passed: 25 tests, 121 assertions.
+  No local or live business database, order, seeder or migration was touched.
+- Remaining release gates: deploy this revision, verify in a disposable
+  production-like copy, and finish the browser order/return and security host
+  checks. The earlier unverified catalog and owner policy inputs remain open.

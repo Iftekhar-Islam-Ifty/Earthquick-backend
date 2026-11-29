@@ -1,6 +1,6 @@
 # Bright / Nous Telos Phase 7 - Responsive store journeys
 
-**Status: Implementation delivered; browser review pending.** Started
+**Status: Implementation delivered; browser review partially complete.** Started
 2026-11-19 at the owner's request after Phase 6 separated the marketplace,
 store homepages and store catalogs.
 
@@ -30,10 +30,8 @@ search, sorting and filters should remain within their intended store context.
 
 ## Remaining
 
-- Browser visual review at desktop, tablet and mobile sizes is still pending;
-  local browser access is unavailable in this chat.
-- Confirm the final browsing flows in a live browser before marking this phase
-  complete.
+- Complete the remaining variant-product, reduced-motion and cart-to-checkout
+  browser journeys; initial desktop, tablet and mobile review is recorded below.
 - Bright's verified catalog and warranty inputs remain in Phase 8
   launch dependency.
 
@@ -65,3 +63,16 @@ and an overlapping dedicated cart page. Cart/checkout were checked at 390px and
 360px; catalog search, category selection, sorting and filters worked in the
 Bright catalog. Tablet Shop toggle and Escape dismissal were checked at 820px.
 Variant-product and complete reduced-motion browser verification remain open.
+
+## Live Chrome follow-up — 2026-11-29
+
+Both store homepage-to-catalog paths, Bright Switches and Nous Telos Women
+filters, mobile 390px and tablet 820px layout, and tablet Shop/Escape behavior
+were reviewed on the deployed site. No document horizontal overflow appeared in
+those inspected views. The deployed Nous Telos product page had a large
+stock-to-option gap in its tablet layout; a local product layout adjustment
+closed the header-to-purchase gap at 1280px and 820px while preserving the
+mobile layout at 390px. This local adjustment is not deployed yet. Full
+variant-product, reduced-motion and cart-to-checkout browser review remains
+open. Phase 7 therefore remains **in progress**; no production order was
+submitted for QA.

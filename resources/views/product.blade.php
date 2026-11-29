@@ -104,6 +104,7 @@
             </div>
           </div>
 
+          <div class="eq-product-content">
           <!-- RIGHT: PRIMARY INFO (SITS BESIDE THE PICTURE) -->
           <div class="eq-product-header">
             <div class="eq-product-info__category" id="product-category-label">
@@ -173,9 +174,8 @@
               </div>
             @endif
           </div>
-        </div>
 
-        <!-- FULL-WIDTH BODY SECTION: ACTIONS, DESCRIPTION, ASSURANCES -->
+        <!-- PURCHASE ACTIONS AND ASSURANCES -->
         <div class="eq-product-body">
           <!-- Quantity and Action Buttons -->
           <form action="{{ route('cart.add') }}" method="POST" id="product-actions-form">
@@ -245,6 +245,8 @@
                 @endif
               </span>
             </div>
+          </div>
+        </div>
           </div>
         </div>
 

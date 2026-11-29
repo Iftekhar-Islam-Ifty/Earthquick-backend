@@ -133,6 +133,8 @@ class ProductVariantTest extends TestCase
             'email' => 'variant-admin'.random_int(1000, 9999).'@rthquick.com',
             'password' => Hash::make('password123'),
             'is_admin' => true,
+            'email_verified_at' => now(),
+            'admin_email_challenge_completed_at' => now(),
         ]);
 
         $variants = [
@@ -154,16 +156,17 @@ class ProductVariantTest extends TestCase
             ],
         ];
 
-        $this->actingAs($admin)->put("/admin/products/{$product->id}", [
-            'name' => $product->name,
-            'category_id' => $product->category_id,
-            'product_type' => 'apparel',
-            'price' => $product->price,
-            'stock_quantity' => $product->stock_quantity,
-            'in_stock' => 1,
-            'is_active' => 1,
-            'variants' => json_encode($variants),
-        ])->assertRedirect(route('admin.products'));
+        $this->actingAs($admin)->withSession(['admin.authenticated_at' => time()])
+            ->put("/admin/products/{$product->id}", [
+                'name' => $product->name,
+                'category_id' => $product->category_id,
+                'product_type' => 'apparel',
+                'price' => $product->price,
+                'stock_quantity' => $product->stock_quantity,
+                'in_stock' => 1,
+                'is_active' => 1,
+                'variants' => json_encode($variants),
+            ])->assertRedirect(route('admin.products'));
 
         $product->refresh();
         $this->assertSame(2, $product->variants()->count());

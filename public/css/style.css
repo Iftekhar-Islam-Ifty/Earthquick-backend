@@ -2568,35 +2568,29 @@ p {
 }
 
 .eq-product-detail {
-  display: grid;
-  grid-template-columns: 1.08fr 1fr;
-  gap: var(--space-2xl);
   padding: var(--space-xl) 0;
+}
+
+.eq-product-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: var(--space-2xl);
   align-items: start;
 }
 
-/* Desktop: .eq-product-hero uses display: contents so gallery and header occupy columns 1 & 2 */
-.eq-product-hero {
-  display: contents;
-}
-
 .eq-product-gallery {
-  grid-column: 1;
-  grid-row: 1 / span 2;
   position: sticky;
   top: 90px;
 }
 
-.eq-product-header {
-  grid-column: 2;
-  grid-row: 1;
+.eq-product-content {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
+.eq-product-header,
 .eq-product-body {
-  grid-column: 2;
-  grid-row: 2;
   display: flex;
   flex-direction: column;
 }
