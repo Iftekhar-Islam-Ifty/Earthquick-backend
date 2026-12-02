@@ -37,17 +37,17 @@ class CommunicationsTest extends TestCase
     {
         Mail::fake();
         config()->set('communications.email_enabled', false);
-        $this->get(route('about'))->assertOk()->assertSee('action="'.route('contact.store').'"', false);
+        $this->get(route('support'))->assertOk()->assertSee('action="'.route('contact.store').'"', false);
         $this->post(route('contact.store'), $this->inquiryData())
-            ->assertRedirect(route('about').'#contact-support')->assertSessionHas('success');
+            ->assertRedirect(route('support').'#contact-support')->assertSessionHas('success');
         $inquiry = SupportInquiry::query()->sole();
         $this->assertSame('open', $inquiry->status);
         $this->assertSame('QA Customer', $inquiry->name);
         Mail::assertNothingSent();
 
         $this->get(route('admin.support.index'))->assertRedirect('/login');
-        $admin = User::factory()->create(['is_admin' => true]);
-        $this->actingAs($admin)->get(route('admin.support.index'))
+        $admin = User::factory()->create(['is_admin' => true, 'email_verified_at' => now(), 'admin_email_challenge_completed_at' => now()]);
+        $this->actingAs($admin)->withSession(['admin.authenticated_at' => time()])->get(route('admin.support.index'))
             ->assertOk()->assertSee('QA Customer')->assertSee('Please help me')
             ->assertSeeInOrder(['Customer Orders', 'Stock &amp; Catalog', 'Vendors &amp; Stores', 'Coupons &amp; Offers', 'Customer Care', 'Support Inbox'], false)
             ->assertSee('class="eq-support-filter is-active"', false)
@@ -115,14 +115,28 @@ class CommunicationsTest extends TestCase
         Mail::assertSent(RthquickNotice::class, fn ($mail) => $mail->hasTo('account-owner@example.test'));
         Mail::fake();
 
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['is_admin' => true, 'email_verified_at' => now(), 'admin_email_challenge_completed_at' => now()]);
         $url = route('admin.orders.update-status', $order->id);
-        $this->actingAs($admin)->post($url, ['status' => 'confirmed'])->assertRedirect();
+        $this->actingAs($admin)->withSession(['admin.authenticated_at' => time()])->post($url, ['status' => 'confirmed'])->assertRedirect();
         Mail::assertSent(RthquickNotice::class, 1);
         Mail::assertSent(RthquickNotice::class, fn ($mail) => $mail->hasTo('customer@example.test')
             && $mail->noticeSubject === 'Rthquick: Order status updated');
         $this->post($url, ['status' => 'confirmed', 'courier_name' => 'QA Courier'])->assertRedirect();
         Mail::assertSent(RthquickNotice::class, 1);
+    }
+
+    public function test_about_is_concise_and_old_bright_link_reaches_its_summary(): void
+    {
+        $this->get(route('about'))->assertOk()
+            ->assertSee('Heaven is a product brand sold by Bright')
+            ->assertDontSee('id="contact-form"', false)
+            ->assertDontSee('id="shop-hubs"', false);
+        $this->get(route('support'))->assertOk()
+            ->assertSee('id="contact-form"', false)
+            ->assertSee('id="help-faq"', false);
+        $this->get(route('stores.bright-information'))
+            ->assertStatus(301)
+            ->assertRedirect(route('about').'#vendor-card-bright');
     }
 
     public function test_public_contact_links_are_real_actions_and_chat_requires_confirmed_number(): void
@@ -131,13 +145,13 @@ class CommunicationsTest extends TestCase
         config()->set('communications.support_phone', '01805-423000');
         config()->set('communications.support_whatsapp', null);
 
-        $this->get(route('about'))->assertOk()
+        $this->get(route('support'))->assertOk()
             ->assertSee('href="mailto:support@example.test"', false)
             ->assertSee('href="tel:01805423000"', false)
             ->assertDontSee('wa.me/');
 
         config()->set('communications.support_whatsapp', '8801805423000');
-        $this->get(route('about'))->assertOk()
+        $this->get(route('support'))->assertOk()
             ->assertSee('href="https://wa.me/8801805423000"', false);
     }
 

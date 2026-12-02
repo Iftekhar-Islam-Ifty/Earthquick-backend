@@ -107,10 +107,10 @@ class CodCollectionTest extends TestCase
         $this->assertSame('delivered', $order->fresh()->status);
     }
 
-    public function test_about_page_describes_only_currently_available_payment(): void
+    public function test_support_page_describes_only_currently_available_payment(): void
     {
-        $this->get('/about')->assertOk()
-            ->assertSee('bKash online payment is coming soon')
+        $this->get('/contact')->assertOk()
+            ->assertSee('Cash on Delivery is available')
             ->assertDontSee('Visa, Mastercard, Amex')
             ->assertDontSee('bKash, Nagad, Rocket');
     }

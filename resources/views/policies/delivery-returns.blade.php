@@ -143,7 +143,7 @@
 
     <section class="eq-policy-cta eq-reveal" id="need-help" aria-labelledby="policy-help-title">
       <div><h2 id="policy-help-title">Need help with a specific order?</h2><p>Tell us the order number and what happened. Our team can review delivery, cancellation, return eligibility or refund status.</p></div>
-      <a href="{{ route('about') }}#contact-support">Contact Rthquick</a>
+      <a href="{{ route('support') }}#contact-support">Contact Rthquick</a>
     </section>
   </div>
 </main>

@@ -57,7 +57,7 @@ Route::get('/shop/{categorySlug}/{subcategorySlug}', [CategoryController::class,
  * ========================================================================= */
 Route::get('/stores', [VendorController::class, 'index'])->name('stores.index');
 Route::get('/stores/{slug}/catalog', [VendorController::class, 'catalog'])->name('stores.catalog');
-Route::get('/stores/bright/about', [PageController::class, 'brightInformation'])->name('stores.bright-information');
+Route::get('/stores/bright/about', fn () => redirect()->to(route('about').'#vendor-card-bright', 301))->name('stores.bright-information');
 Route::get('/stores/{slug}', [VendorController::class, 'show'])->name('stores.show');
 
 /* =========================================================================
@@ -71,6 +71,7 @@ Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product
  * Brand philosophy, artisan collective story, and customer care info.
  * ========================================================================= */
 Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/contact', [PageController::class, 'support'])->name('support');
 Route::get('/delivery-returns', [PageController::class, 'deliveryReturns'])->name('policies.delivery-returns');
 Route::post('/contact', [SupportInquiryController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::post('/newsletter/nous-telos', [NewsletterSubscriptionController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');

@@ -41,10 +41,8 @@
         <h4 class="eq-footer__heading">HELP &amp; INFO</h4>
         <ul class="eq-footer__links">
           <li><a href="{{ route('about') }}" id="footer-link-about">About Us</a></li>
-          <li><a href="{{ route('about') }}#contact-support" id="footer-link-contact">Contact &amp; Support</a></li>
-          <li><a href="{{ route('about') }}#help-faq" id="footer-link-faq">Help &amp; FAQ</a></li>
+          <li><a href="{{ route('support') }}" id="footer-link-contact">Contact &amp; Support</a></li>
           <li><a href="{{ route('policies.delivery-returns') }}" id="footer-link-delivery-returns">Delivery, Returns &amp; Refunds</a></li>
-          <li><a href="{{ route('stores.bright-information') }}" id="footer-link-bright-information">Bright store information &amp; policies</a></li>
         </ul>
       </div>
 
@@ -56,7 +54,7 @@
             <li><a href="mailto:{{ config('communications.support_email') }}" aria-label="Email Rthquick at {{ config('communications.support_email') }}"><span class="eq-footer__email-full">{{ config('communications.support_email') }}</span><span class="eq-footer__email-short" aria-hidden="true">Email us &rarr;</span></a></li>
           @endif
           @unless(config('communications.support_email'))
-            <li><a href="{{ route('about') }}#contact-support">Use the support form</a></li>
+            <li><a href="{{ route('support') }}#contact-support">Use the support form</a></li>
           @endunless
         </ul>
       </div>

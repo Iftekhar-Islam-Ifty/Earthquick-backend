@@ -22,14 +22,14 @@ class SupportInquiryController extends Controller
             'website' => 'nullable|string|max:100',
         ]);
         if ($validator->fails()) {
-            return redirect()->to(route('about').'#contact-support')
+            return redirect()->to(route('support').'#contact-support')
                 ->withErrors($validator)->withInput($request->except('website'));
         }
         $data = $validator->validated();
 
         // A hidden field discourages automated spam without claiming receipt.
         if (! empty($data['website'])) {
-            return redirect()->to(route('about').'#contact-support');
+            return redirect()->to(route('support').'#contact-support');
         }
 
         $inquiry = SupportInquiry::create([
@@ -43,7 +43,7 @@ class SupportInquiryController extends Controller
         ]);
         $communications->inquiry($inquiry);
 
-        return redirect()->to(route('about').'#contact-support')
+        return redirect()->to(route('support').'#contact-support')
             ->with('success', "Your inquiry #{$inquiry->id} was received. Our team will review it.");
     }
 

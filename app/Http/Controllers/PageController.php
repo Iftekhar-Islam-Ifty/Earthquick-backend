@@ -32,10 +32,10 @@ class PageController extends Controller
         return view('about');
     }
 
-    /** Display Bright's store profile and seller-specific customer information. */
-    public function brightInformation(): View
+    /** Display the marketplace contact form and quick answers. */
+    public function support(): View
     {
-        return view('vendor.bright-information');
+        return view('support');
     }
 
     public function sitemap(): Response
@@ -44,7 +44,7 @@ class PageController extends Controller
             route('home'),
             route('about'),
             route('policies.delivery-returns'),
-            route('stores.bright-information'),
+            route('support'),
             route('stores.index'),
         ];
 

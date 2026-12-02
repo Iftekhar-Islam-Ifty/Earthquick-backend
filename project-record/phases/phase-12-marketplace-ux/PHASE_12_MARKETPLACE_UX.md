@@ -44,3 +44,9 @@ Approved real photos and verified Bright catalog data are needed for final image
 - Kept store selection before category browsing so the marketplace entry stays store-led. Replaced the numbered category cards with three large editorial rows in one warm panel. Existing category URLs remain unchanged. Local browser review at desktop and 390/360px found no horizontal overflow; the Electronics row opened `/shop/electronics`. `SharedUiTest` passed (1 test, 56 assertions) and `git diff --check` passed. Phase-wide visual QA remains open.
 
 - Added three lightweight, transparent category motifs (garment, home textile, switch) to the existing rows. Avoided old category photographs with baked-in Earthquick branding and electrical demo images with DEMO text. The motifs are decorative; labels and links remain semantic. Local browser QA passed at desktop and 390px mobile: all three motifs loaded, labels remained readable, and there was no horizontal overflow. SharedUiTest passed (1 test, 56 assertions); git diff --check passed.
+
+## About and support consolidation — 2026-12-02
+
+- Moved the contact form, support channels and short FAQ from About to /contact. About now contains the marketplace explanation and two store summaries; removed its redundant category section and stale Bright preview copy.
+- Summarized Bright, Heaven and Bright-provided warranty on About. The old Bright information URL returns a permanent redirect to that summary. Marketplace delivery and returns terms remain on their existing policy page; product-specific warranty details remain on product pages.
+- Updated footer, Bright store and policy links, sitemap, contact redirects and targeted tests. Local /about and /contact returned HTTP 200; the old Bright URL returned HTTP 301. Blade compilation, CommunicationsTest (8 tests), SharedUiTest and the sitemap test passed. Browser screenshot review remains pending because the computer-use connection timed out.

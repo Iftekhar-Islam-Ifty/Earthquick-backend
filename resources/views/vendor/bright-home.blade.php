@@ -69,7 +69,7 @@
   </section>
 
   <section class="eq-bright-section eq-bright-footer-link">
-    <a class="eq-bright-info-link" href="{{ route('stores.bright-information') }}">Bright store information &amp; policies <span aria-hidden="true">&rarr;</span></a>
+    <a class="eq-bright-info-link" href="{{ route('about') }}#vendor-card-bright">About Bright &amp; Heaven <span aria-hidden="true">&rarr;</span></a>
   </section>
 </main>
 @endsection
