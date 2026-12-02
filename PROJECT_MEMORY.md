@@ -67,18 +67,28 @@ hosting/HSTS checks and release review remain. Admin MFA, verified-email
 password recovery and recent-password checks were implemented on 2026-11-25.
 Both additive MFA migrations were applied to the local database after verified
 backups. Admin login and idle expiry now clear all MFA session markers; MFA
-secrets are hidden from serialized user data. Production SMTP, cPanel migration,
-document-root/HTTPS review, CSP browser review and release checks remain. See
+secrets are hidden from serialized user data. The live admin email and support
+inbox now use noc@rthquick.com. A controlled SMTP test reached both the NOC
+webmail inbox and the owner's Gmail inbox. The owner enabled live transactional
+notifications on 2026-11-28; the NOC mailbox is the production sender and
+support recipient. Live mail health reports a ready SMTP transport with no
+pending or failed messages, and the existing five-minute cron schedules retries.
+The local XAMPP sender still uses its existing Gmail SMTP credentials. The
+production admin security and first-login email-challenge migrations were
+applied after a verified backup. The owner deferred recurring authenticator
+challenges; first-login email code is active. Document-root/HTTPS review, CSP
+browser review and release checks remain. See
 `project-record/phases/phase-11-security-hardening/PHASE_11_SECURITY_HARDENING_PLAN.md`.
 
 The 2026-11-26 external-review triage is in
 `project-record/plans/EXTERNAL_REVIEW_TRIAGE_2026-11-26.md`. The checkout
-stock-pool aggregation risk is fixed locally in cart/checkout code, with focused
-regression cases added but not run. Server-side repeat-submit idempotency is also
-implemented locally using the existing unique order-number index and a stable
-session/cart/form key; it requires no migration but still needs isolated
-verification. Visual observations from older screenshots remain
-pending a complete current-browser review.
+stock-pool aggregation risk is fixed locally in cart/checkout code. Focused
+isolated checkout/variant cases passed on 2026-11-29 (25 tests, 121 assertions).
+Server-side repeat-submit idempotency now uses a checkout-form nonce so session-
+ID rotation does not create another order. Production proof remains open.
+The existing unique order-number index is reused, so no migration is needed
+for this fix. The live buyer journey has been partially reviewed; variant,
+reduced-motion and production release checks remain.
 
 ## Historical review
 

@@ -1,7 +1,8 @@
 # Rthquick Phase 11 - Security hardening plan
 
-**Status: In progress.** Local application controls and the MFA migration are
-implemented; production configuration and deployment verification remain. This mini-phase follows the
+**Status: In progress.** Application controls and the admin email-code gate are
+implemented; production configuration and release verification remain. TOTP code
+is dormant at the owner's request. This mini-phase follows the
 source-level security review requested on 2026-11-24. The review did not include
 live cPanel inspection or penetration testing.
 
@@ -78,7 +79,8 @@ Remind the owner of this checklist at Phase 11 closure; do not start the Laravel
 - Public requests cannot retrieve application secrets or detailed debug traces.
 - Production session cookies are HTTPS-only, HttpOnly and SameSite protected.
 - Registration and anonymous high-volume endpoints enforce effective limits.
-- Admin access has MFA and privileged role assignment remains server-controlled.
+- The first admin login requires an email code; the owner has deferred recurring
+  authenticator challenges. Privileged role assignment remains server-controlled.
 - Dependency audit results and deployed security-header checks are recorded.
 
 ## First implementation increment - 2026-11-24
@@ -212,12 +214,41 @@ app / cPanel access. Do not enable enforcing CSP or HSTS until those checks pass
   no violation reporting collector. Keep the policy report-only. Product,
   checkout, admin, production headers, SMTP and cPanel checks remain open.
 
+## Live mail setup - 2026-11-28
+
+- The single live admin account's login email was changed from
+  `admin@earthquick.com` to `noc@rthquick.com`. The role and password were not
+  changed. At the time of this mail setup its email was unverified and the
+  live `users` table lacked the newer MFA columns. A later backed-up deployment
+  applied the additive admin security and email-challenge migrations; this
+  historical observation is no longer the current schema state.
+- Live `RTHQUICK_SUPPORT_EMAIL`, SMTP username and From address now point to
+  `noc@rthquick.com`, using the cPanel mailbox over SMTPS on port 465. The
+  owner entered the mailbox password directly into a hidden terminal prompt;
+  it is not stored in the project record. Laravel's config cache was cleared.
+- The `rthquick:mail-test` command sent controlled messages to
+  `noc@rthquick.com` and the owner's Gmail inbox. Both were visibly present in
+  their inboxes, and the NOC message showed `noc@rthquick.com` as its sender.
+  This verifies SMTP authentication and delivery to those two destinations.
+  At the owner's subsequent request, live
+  `RTHQUICK_EMAIL_NOTIFICATIONS_ENABLED=true` was applied and Laravel's config
+  cache cleared. `rthquick:mail-health` reported notifications and transport
+  ready, with zero pending, stale or failed messages before and after activation.
+  The existing cPanel cron runs Laravel's scheduler every five minutes, matching
+  the mail retry schedule. cPanel reports valid SPF, DKIM, DMARC and PTR for the
+  main domain; DMARC remains in monitoring mode (`p=none`). No live order or
+  support inquiry was created to test event-specific mail.
+- The local XAMPP sender still uses Gmail SMTP; its support recipient is NOC.
+  No password was copied from production to local.
+
 ## Boundaries and dependencies
 
-- Application code has changed locally in the increments above. No live
-  environment or account settings have been changed.
-- Live cPanel document-root, HTTPS and environment values require deployment
-  access and owner authorization.
+- The additive admin security and first-login email-challenge migrations were
+  later applied to the live database after a verified backup. Authenticator
+  challenges are currently disabled by owner decision; first-login email code
+  and verified email are the active gates.
+- Live cPanel document-root, HTTPS and remaining environment checks still need
+  review before the security phase can be closed.
 - Any future MFA schema changes need a verified database backup and reviewed
   plan before application; preserve rollback ability.
 - Security verification should use a staging copy. Do not run tests or scans that

@@ -150,7 +150,7 @@
           <div class="eq-category-strip__title-wrap">
             <h2 class="eq-category-strip__title">Shop by Category</h2>
           </div>
-          <p class="eq-category-strip__desc">Discover collections from our featured stores</p>
+          <p class="eq-category-strip__desc">Browse clothing, accessories and home pieces</p>
         </div>
 
         <!-- 6 Main Categories Grid -->

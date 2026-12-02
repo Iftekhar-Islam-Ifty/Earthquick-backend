@@ -7,7 +7,7 @@
   <div class="eq-navbar__inner">
     <!-- Brand Logo -->
     <a href="{{ route('home') }}" class="eq-navbar__logo" id="eq-brand-logo" aria-label="Rthquick Home">
-      <img src="{{ asset('images/logo/rthquick-logo.png') }}" alt="Rthquick — Crafted for the Modern You" width="150" height="32" decoding="async" />
+      <img src="{{ asset('images/logo/rthquick-logo.png') }}" alt="Rthquick" width="150" height="32" decoding="async" />
     </a>
 
     <!-- Desktop Navigation Menu -->
@@ -16,7 +16,7 @@
         <!-- Mobile Drawer Pinned Header with Brand Logo -->
         <li class="eq-drawer-header">
           <a href="{{ route('home') }}" class="eq-drawer-logo" aria-label="Rthquick Home">
-            <img src="{{ asset('images/logo/rthquick-logo.png') }}" alt="Rthquick — Crafted for the Modern You" width="130" height="28" decoding="async" />
+            <img src="{{ asset('images/logo/rthquick-logo.png') }}" alt="Rthquick" width="130" height="28" decoding="async" />
           </a>
           <button type="button" class="eq-drawer-close-btn" id="eq-drawer-close" aria-label="Close navigation menu">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

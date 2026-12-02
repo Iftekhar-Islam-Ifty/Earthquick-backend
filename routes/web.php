@@ -45,7 +45,7 @@ Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
  * Dynamic product catalogs with price, fabric, and inventory filters.
  * ========================================================================= */
 Route::get('/shop', function () {
-    return redirect()->route('stores.index');
+    return redirect()->to(route('home').'#market-categories');
 })->name('shop.index');
 Route::get('/shop/collections/{group}', [CategoryController::class, 'showGroup'])->name('category.group');
 Route::get('/shop/{slug}', [CategoryController::class, 'showCategory'])->name('category.show');

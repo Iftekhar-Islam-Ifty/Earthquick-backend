@@ -360,7 +360,7 @@
               <a href="{{ route('stores.catalog', $vendor->slug) }}" class="eq-btn eq-btn--outline" style="padding: 0.55rem 1.25rem; font-size: 0.82rem; text-decoration: none;">{{ $isBrightStore ? 'View all products' : 'View all pieces' }}</a>
             @else
               <h3 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--eq-navy); margin-bottom: 0.5rem; font-weight: 600;">{{ $isBrightStore ? 'Electrical Catalog in Preparation' : 'Collection in Preparation' }}</h3>
-              <p style="max-width: 460px; margin: 0 auto 1.75rem; color: var(--eq-charcoal-soft); font-size: 0.88rem; line-height: 1.6;">{{ $isBrightStore ? 'Bright Electrical Company product listings are being prepared. Product details will appear here when added by the Rthquick admin.' : 'The '.$vendor->name.' catalog is currently being prepared for the Rthquick collective. New curated arrivals will debut here shortly.' }}</p>
+              <p style="max-width: 460px; margin: 0 auto 1.75rem; color: var(--eq-charcoal-soft); font-size: 0.88rem; line-height: 1.6;">{{ $isBrightStore ? 'Bright products are being added to the catalog.' : 'The '.$vendor->name.' catalog is being updated with new products.' }}</p>
               <a href="{{ route('stores.index') }}" class="eq-btn eq-btn--outline" style="padding: 0.55rem 1.25rem; font-size: 0.82rem; text-decoration: none;">&larr; Explore All Stores</a>
             @endif
           </div>

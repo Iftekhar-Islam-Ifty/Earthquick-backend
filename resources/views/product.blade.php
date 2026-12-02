@@ -338,8 +338,7 @@
         <section class="eq-reveal" style="margin-top: 4.5rem;">
           <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.75rem; border-bottom: 1px solid var(--eq-line); padding-bottom: 0.75rem;">
             <div>
-              <span style="font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--eq-teal-dark);">Curated Suggestions</span>
-              <h2 style="font-family: var(--font-display); font-size: 1.65rem; color: var(--eq-charcoal); margin: 0.25rem 0 0;">You May Also Admire</h2>
+              <h2 style="font-family: var(--font-display); font-size: 1.65rem; color: var(--eq-charcoal); margin: 0.25rem 0 0;">Related products</h2>
             </div>
             <a href="{{ $relatedCatalogUrl }}" id="related-view-all" style="font-size: 0.88rem; font-weight: 600; color: var(--eq-teal-dark); text-decoration: none;">{{ $product->vendor?->slug === 'bright' ? 'View all Bright products' : ($product->vendor ? 'View all '.$product->category->name : 'View Entire Category') }} &rarr;</a>
           </div>
