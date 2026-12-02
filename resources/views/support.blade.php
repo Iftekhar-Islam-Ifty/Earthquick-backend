@@ -34,7 +34,7 @@
       <div class="eq-about-contact">
         <div class="eq-about-contact-card" id="contact-info-card">
           <h3>Choose how to reach us</h3>
-          <p>For a question about a product or order, use the form for a tracked inquiry. Calls, email and WhatsApp are handled by our team, not an automated live chat.</p>
+          <p>For a product or order question, use this form so our team can track your inquiry. Include an order number if you have one.</p>
           <div class="eq-about-contact-options">
             @if(config('communications.support_phone'))
               <div class="eq-about-contact-option"><strong>Call</strong><a href="tel:{{ preg_replace('/[^+0-9]/', '', config('communications.support_phone')) }}">{{ config('communications.support_phone') }}</a><span>For an urgent conversation.</span></div>
