@@ -26,13 +26,13 @@
       @if($store = $stores->get('nous-telos'))
         <article class="eq-market-home__card">
           <div>
-            <div class="eq-market-home__logo-box" role="img" aria-label="{{ $store->name }} logo">
+            <a class="eq-market-home__logo-box" href="{{ route('stores.show', $store->slug) }}" aria-label="Visit {{ $store->name }} store">
               @if($store->logo)
                 <img class="eq-market-home__logo" src="{{ asset($store->logo) }}" alt="{{ $store->name }} logo" width="160" height="148" />
               @else
                 <span class="eq-market-home__logo-fallback" aria-hidden="true">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
               @endif
-            </div>
+            </a>
             <span class="eyebrow">Bengali heritage &amp; handloom</span><h2>{{ $store->name }}</h2><p>{{ $store->tagline ?: 'Handloom, clothing and crafted collections.' }}</p>
           </div>
           <a class="eq-market-home__card-link" href="{{ route('stores.show', $store->slug) }}"><span>Visit store</span><span aria-hidden="true">&rarr;</span></a>
@@ -41,13 +41,13 @@
       @if($store = $stores->get('bright'))
         <article class="eq-market-home__card eq-market-home__card--bright">
           <div>
-            <div class="eq-market-home__logo-box eq-market-home__logo-box--empty" role="img" aria-label="{{ $store->name }} logo">
+            <a class="eq-market-home__logo-box eq-market-home__logo-box--empty" href="{{ route('stores.show', $store->slug) }}" aria-label="Visit {{ $store->name }} store">
               @if($store->logo)
                 <img class="eq-market-home__logo" src="{{ asset($store->logo) }}" alt="{{ $store->name }} logo" width="160" height="148" />
               @else
                 <span class="eq-market-home__logo-fallback" aria-hidden="true">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
               @endif
-            </div>
+            </a>
             <span class="eyebrow">Electrical products</span><h2>{{ $store->name }}</h2><p>{{ $store->tagline ?: 'Switches, sockets, lights and electrical accessories.' }}</p>
           </div>
           <a class="eq-market-home__card-link" href="{{ route('stores.show', $store->slug) }}"><span>Visit store</span><span aria-hidden="true">&rarr;</span></a>

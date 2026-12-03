@@ -5428,14 +5428,15 @@
   .eq-market-home__action { min-height: 44px; gap: .3rem; padding: .5rem .7rem; font-size: .74rem; }
   .eq-market-home__action--text { padding-inline: .4rem; border-color: transparent; background: transparent; }
   .eq-market-home__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .eq-market-home__card { min-width: 0; min-height: 0; padding: .55rem; border-radius: 12px; }
-  .eq-market-home__logo-box { width: 112px; height: 92px; max-width: 100%; margin: 0 auto .4rem; border-radius: 9px; }
+  .eq-market-home__card { min-width: 0; min-height: 0; padding: .45rem; border: 0; border-radius: 12px; box-shadow: none; }
+  .eq-market-home__card:not(.eq-market-home__card--bright) { background: #eee4d3; }
+  .eq-market-home__logo-box { width: min(100%, 116px); height: auto; aspect-ratio: 1; margin: 0 auto .35rem; border: 0; border-radius: 8px; box-shadow: none; }
+  .eq-market-home__logo { padding: 0; border-radius: inherit; }
   .eq-market-home__logo-fallback { font-size: 3.3rem; }
   .eq-market-home__card .eyebrow,
   .eq-market-home__card p { display: none; }
   .eq-market-home__card h2 { margin: .25rem 0; font-size: clamp(.9rem, 3.7vw, 1.1rem); line-height: 1.18; text-align: center; }
-  .eq-market-home__card .eq-market-home__card-link { align-self: stretch; min-height: 44px; justify-content: space-between; margin-top: .4rem; padding: .2rem .2rem 0; border-top: 1px solid #e5dccb; border-bottom: 0; font-size: .72rem; white-space: nowrap; }
-  .eq-market-home__card--bright .eq-market-home__card-link { border-top-color: rgba(255, 255, 255, .25); }
+  .eq-market-home__card .eq-market-home__card-link { display: none; }
   .eq-market-home__section-heading h2 { font-size: clamp(1.55rem, 6.4vw, 2.15rem); }
   .eq-market-home__categories { margin-top: 2rem; padding: 1.25rem 1rem; border-radius: 14px; }
   .eq-market-home__categories .eq-market-home__section-heading { margin-bottom: .85rem; }
