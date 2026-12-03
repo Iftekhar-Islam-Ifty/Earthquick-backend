@@ -35,7 +35,7 @@
             </div>
             <span class="eyebrow">Bengali heritage &amp; handloom</span><h2>{{ $store->name }}</h2><p>{{ $store->tagline ?: 'Handloom, clothing and crafted collections.' }}</p>
           </div>
-          <a class="eq-btn eq-btn--outline" href="{{ route('stores.show', $store->slug) }}">Enter Nous Telos <span aria-hidden="true">&rarr;</span></a>
+          <a class="eq-market-home__card-link" href="{{ route('stores.show', $store->slug) }}"><span>Visit store</span><span aria-hidden="true">&rarr;</span></a>
         </article>
       @endif
       @if($store = $stores->get('bright'))
@@ -50,7 +50,7 @@
             </div>
             <span class="eyebrow">Electrical products</span><h2>{{ $store->name }}</h2><p>{{ $store->tagline ?: 'Switches, sockets, lights and electrical accessories.' }}</p>
           </div>
-          <a class="eq-btn eq-btn--light" href="{{ route('stores.show', $store->slug) }}">Enter Bright <span aria-hidden="true">&rarr;</span></a>
+          <a class="eq-market-home__card-link" href="{{ route('stores.show', $store->slug) }}"><span>Visit store</span><span aria-hidden="true">&rarr;</span></a>
         </article>
       @endif
       </div>

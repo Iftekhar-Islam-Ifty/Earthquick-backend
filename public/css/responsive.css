@@ -5421,19 +5421,21 @@
 
 @media (max-width: 700px) {
   .eq-market-home { padding: 0 1rem 2.25rem; }
-  .eq-market-home__hero { min-height: 0; margin-bottom: 2rem; padding: 2.5rem 1rem; }
-  .eq-market-home__hero h1 { font-size: clamp(1.85rem, 8.1vw, 2.3rem); }
-  .eq-market-home__hero-copy > p { max-width: 34ch; margin-top: 1rem; font-size: .94rem; line-height: 1.45; }
-  .eq-market-home__hero-actions { gap: .5rem; margin-top: 1.25rem; }
-  .eq-market-home__action { min-height: 44px; padding: .6rem .8rem; font-size: .8rem; }
+  .eq-market-home__hero { min-height: 0; margin-bottom: 1.5rem; padding: 2rem 1rem 2.1rem; }
+  .eq-market-home__hero h1 { font-size: clamp(2rem, 8.7vw, 2.5rem); }
+  .eq-market-home__hero-copy > p { max-width: 34ch; margin-top: .8rem; font-size: .87rem; line-height: 1.45; }
+  .eq-market-home__hero-actions { flex-wrap: nowrap; gap: .4rem; margin-top: 1rem; }
+  .eq-market-home__action { min-height: 44px; gap: .3rem; padding: .5rem .7rem; font-size: .74rem; }
+  .eq-market-home__action--text { padding-inline: .4rem; border-color: transparent; background: transparent; }
   .eq-market-home__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .eq-market-home__card { min-width: 0; min-height: 0; padding: .65rem; border-radius: 12px; }
-  .eq-market-home__logo-box { width: 132px; height: 112px; max-width: 100%; margin: 0 auto .65rem; border-radius: 9px; }
+  .eq-market-home__card { min-width: 0; min-height: 0; padding: .55rem; border-radius: 12px; }
+  .eq-market-home__logo-box { width: 112px; height: 92px; max-width: 100%; margin: 0 auto .4rem; border-radius: 9px; }
   .eq-market-home__logo-fallback { font-size: 3.3rem; }
   .eq-market-home__card .eyebrow,
   .eq-market-home__card p { display: none; }
-  .eq-market-home__card h2 { margin: .35rem 0; font-size: clamp(.95rem, 4.2vw, 1.2rem); text-align: center; }
-  .eq-market-home__card a { margin-top: .55rem; padding: .5rem .55rem; font-size: .68rem; white-space: nowrap; }
+  .eq-market-home__card h2 { margin: .25rem 0; font-size: clamp(.9rem, 3.7vw, 1.1rem); line-height: 1.18; text-align: center; }
+  .eq-market-home__card .eq-market-home__card-link { align-self: stretch; min-height: 44px; justify-content: space-between; margin-top: .4rem; padding: .2rem .2rem 0; border-top: 1px solid #e5dccb; border-bottom: 0; font-size: .72rem; white-space: nowrap; }
+  .eq-market-home__card--bright .eq-market-home__card-link { border-top-color: rgba(255, 255, 255, .25); }
   .eq-market-home__section-heading h2 { font-size: clamp(1.55rem, 6.4vw, 2.15rem); }
   .eq-market-home__categories { margin-top: 2rem; padding: 1.25rem 1rem; border-radius: 14px; }
   .eq-market-home__categories .eq-market-home__section-heading { margin-bottom: .85rem; }
